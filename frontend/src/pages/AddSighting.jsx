@@ -1,4 +1,6 @@
-import {useState} from 'react'
+import {useState, useEffect} from 'react'
+import { createSighting } from '../services/sightingsApi';
+
 
 
 function AddSighting({onAddSighting}){
@@ -6,13 +8,18 @@ function AddSighting({onAddSighting}){
 
  const emptyForm = {
     registration : "",
-    aircraftPhoto: "",
     aircraftType: "",
     airport: "",
-    spotter: ""  
+    spotter: "", 
+    notes:"",
+    sightedAt:"",
  }
 
  const[formData, setFormData] = useState(emptyForm);
+ const[loading, setLoading] = useState(false);
+
+ const[isSubmitting, setIsSubmitting] = useState(false);
+ const[success, setSuccess] = useState("");
 
  function handleChange(event){
    const { name, value, files } = event.target;
@@ -30,27 +37,54 @@ function AddSighting({onAddSighting}){
    }));
  }
 
- function handleSubmit(event){
+ function formatApiError(error){
+    if(!error.details){
+      return error.message
+    }
+    
+    return Object.entries(error.details)
+            .map(([field, messages]) => {
+              const text = Array.isArray(messages)
+                     ? messages.join(" ")
+                     : String(messages);
+                  return `${field}: ${text}`;
+                 })
+                 .join(" ");
+ }
+
+ async function handleSubmit(event){
    /*
      Use setream function to run check that no fields are empty, returning boolean
      if boolean is validated then we need to trigger set error event, otherwise create onAddSighting
    */ 
+  const requiredValues = [
+      formData.registration,
+      formData.aircraftType,
+      formData.airport,
+      formData.spotter,
+      formData.sightedAt,
+  ];
+   const hasEmptyRequiredField = requiredValues.some((value) => value.trim() === "");
    event.preventDefault(); /* Stop default website behaviour */
-   const hasEmptyField = Object.values(formData).some((value) => { if(typeof value === "string"){ return value.trim() === "";} return !value;});
 
-   if(hasEmptyField){
-      setError("Please complete every field");
+   if(hasEmptyRequiredField){
+      setError("Please complete every required field");
       return;
    }
-   
-   onAddSighting({
-      ...formData,
-      registration: formData.registration.toUpperCase()
-   });
 
-   /* Reset default state after submission */ 
-   setFormData(emptyForm);
+   setIsSubmitting(true);
    setError("");
+   
+   try{
+    await onAddSighting(formData);
+    setFormData(emptyForm);
+    setSuccess("Sighting Posted Successfully");
+   }catch(error){
+     setError(formatApiError(error));
+     setSuccess("");
+   }finally{
+     setIsSubmitting(false);
+   }
  }
 
 
@@ -112,8 +146,28 @@ function AddSighting({onAddSighting}){
              onChange={handleChange}
             />
          </label>
+
+         <label>
+           Notes
+           <textarea
+             name="notes"
+             value={formData.notes}
+             onChange={handleChange}
+           />
+         </label>
+                
+         <label>
+           Date and Time sighted
+           <input 
+             type="datetime-local"
+             name="sightedAt"
+             value={formData.sightedAt}
+             onChange={handleChange}
+           />
+         </label>
          {error && <p className="form-errror">{error}</p>}
-         <button type="submit">Post sighting</button>
+         {success && <p className="form-success">{success}</p>}
+         <button type="submit" disabled={isSubmitting}> {isSubmitting ? "Posting..." : "Post Sighting"}</button>
       </form>
     </main>
  );
