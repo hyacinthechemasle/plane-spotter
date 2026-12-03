@@ -77,7 +77,7 @@ django-view-breadcrumbs==2.5.1
 django-waffle==5.0.0
 django-widget-tweaks==1.5.1
 django_celery_results==2.6.0
-djangorestframework==3.18.3
+djangorestframework<3.18,>=3.12
 djangorestframework-gis==1.2.1
 djangorestframework-stubs==3.17.0
 djangorestframework_simplejwt==5.5.1

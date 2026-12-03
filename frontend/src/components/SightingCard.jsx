@@ -2,12 +2,6 @@
 import './SightingCard.css';
 function SightingCard({registration, aircraftPhoto, aircraftType, airport, spotter}) {
 
- console.log(aircraftPhoto);
- if(typeof aircraftPhoto!== "string"){
-   var aircraftPhoto = URL.createObjectURL(aircraftPhoto);
- }
- //const imageSrc = URL.createObjectURL(aircraftPhoto);
-
   return (
      <article className="sighting-card">
        <img

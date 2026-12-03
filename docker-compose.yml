@@ -2,11 +2,19 @@ services:
   frontend:
     build: ./frontend
     platform: "linux/amd64"
-    ports: 
-     - "5173:5173"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/planespotter-frontend
+      - frontend_node_modules:/planespotter-frontend/node_modules
 
-  backend:  
+  backend:
     build: ./backend
     platform: "linux/amd64"
-    ports: 
-     - "8000:8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+
+volumes:
+  frontend_node_modules:
